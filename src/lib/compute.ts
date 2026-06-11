@@ -9,6 +9,10 @@ export function avgLiters(logs: FuelLog[]) {
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
 }
 
+export function totalLiters(logs: FuelLog[]) {
+  return logs.reduce((sum, log) => sum + (log.liters && log.liters > 0 ? log.liters : 0), 0);
+}
+
 export function avgPricePerLiter(logs: FuelLog[]) {
   const vals = logs.map(l => l.pricePerLiter ?? 0).filter(n => n > 0);
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;

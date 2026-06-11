@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { account } from "@/lib/appwrite";
+import { syncBridgeSession } from "@/lib/bridge";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ export default function LoginPage() {
     setErr(null);
     try {
       await account.createEmailPasswordSession(email, password);
+      await syncBridgeSession();
       router.push("/dashboard");
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : "Login failed";
@@ -34,12 +36,29 @@ export default function LoginPage() {
       <h1 className="text-2xl font-semibold mb-6">Sign in</h1>
       <form className="space-y-4" onSubmit={onSubmit}>
         <div>
-          <Label>Email</Label>
-          <Input value={email} onChange={(evt) => setEmail(evt.target.value)} type="email" required />
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            name="email"
+            autoComplete="email"
+            spellCheck={false}
+            value={email}
+            onChange={(evt) => setEmail(evt.target.value)}
+            type="email"
+            required
+          />
         </div>
         <div>
-          <Label>Password</Label>
-          <Input value={password} onChange={(evt) => setPassword(evt.target.value)} type="password" required />
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            name="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(evt) => setPassword(evt.target.value)}
+            type="password"
+            required
+          />
         </div>
         {err && <p className="text-red-600 text-sm">{err}</p>}
         <Button type="submit" disabled={busy} className="w-full">{busy ? "…" : "Login"}</Button>
