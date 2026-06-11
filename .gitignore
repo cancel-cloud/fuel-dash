@@ -78,7 +78,6 @@ bower_components/
 web_modules/
 
 # Logs
-logs
 *.log
 *.launch
 connect.lock/

@@ -10,6 +10,9 @@ A personal dashboard for tracking fuel receipts and costs.
 - 📤 **Multi-image upload** (receipts) to Appwrite Storage
 - ⚙️ Appwrite **Function** auto-parses receipts (OpenAI), writes structured logs
 - 📊 Dashboard: **price/L over time**, **spend by month/year**, summary cards
+- 🚗 **Multi-car management** with owner-scoped CRUD
+- 📦 **Export tools**: filtered CSV + receipt ZIP archive
+- 🔎 **OCR issue workflows**: failed/duplicate queue, retry, replace, merge/keep
 - 🔐 Only **pre-created Appwrite users** can sign in
 - 🧩 Monorepo-friendly: Next.js site + Functions in one repository
 - 🚀 Git-based auto deploys
@@ -101,6 +104,21 @@ OPENAI_API_KEY=...
 OPENAI_MODEL=gpt-5-mini
 ```
 
+### Additional variables for owner-scoped server routes
+
+```
+APPWRITE_ENDPOINT=...
+APPWRITE_PROJECT_ID=...
+APPWRITE_API_KEY=...
+APPWRITE_DB_ID=...
+APPWRITE_CARS_COLLECTION_ID=...
+APPWRITE_FUELLOGS_COLLECTION_ID=...
+APPWRITE_OCR_JOBS_COLLECTION_ID=...
+APPWRITE_RECEIPTS_BUCKET_ID=...
+APPWRITE_OCR_FUNCTION_ID=...
+NEXT_PUBLIC_OCR_JOBS_ID=...
+```
+
 ---
 
 ## Connecting Git Deploys (Appwrite Cloud)
@@ -136,6 +154,42 @@ OPENAI_MODEL=gpt-5-mini
   `buckets.{YOUR_BUCKET_ID}.files.*.create`  
 - **File permissions**: when uploading from the site, set `Permission.read(Role.users())` so the client app can preview.  
 - **Document permissions**: when the function writes FuelLogs, add `Permission.read(Role.users())` (and `update` if you want editing).
+
+### OCR Jobs collection (required)
+
+Create an `OCR_JOBS` collection with fields:
+
+- `ownerUserId` (string, required)
+- `carId` (string, required)
+- `receiptFileId` (string, required)
+- `receiptSha256` (string, optional)
+- `status` (string, required)
+- `attemptCount` (integer, required)
+- `errorMessage` (string, optional)
+- `parsedPayload` (string, optional)
+- `fuelLogId` (string, optional)
+- `duplicateOfFuelLogId` (string, optional)
+- `supersededByJobId` (string, optional)
+- `lastRequestId` (string, optional)
+
+Recommended indexes:
+
+- `(ownerUserId, status, $createdAt)`
+- `receiptFileId`
+- `receiptSha256`
+
+## Backfill legacy data
+
+Run this once after adding the new `ownerUserId`/`receiptFileIds` fields:
+
+```bash
+node scripts/backfill-owner.mjs
+```
+
+Defaults:
+
+- owner user: `68efbd48002488e79301`
+- fallback car: `Audi A4`
 
 ---
 

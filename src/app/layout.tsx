@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AuthNav from "@/components/AuthNav";
+import AppToaster from "@/components/AppToaster";
 import "./globals.css";
 
 const GH_REPO = process.env.NEXT_PUBLIC_GITHUB_URL || "#";
@@ -14,31 +16,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="de" className="h-full">
       <body className="min-h-screen">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:shadow"
+        >
+          Skip to main content
+        </a>
         {/* Header */}
         <header className="border-b bg-white">
           <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between">
             <Link href="/" className="text-xl font-semibold text-neutral-900 hover:text-neutral-600 transition-colors">
               Fuel Dashboard
             </Link>
-            <nav className="flex items-center gap-6 text-sm font-medium text-neutral-700">
+            <nav className="flex items-center gap-4 text-sm font-medium text-neutral-700">
               <Link href="/features" className="hover:text-neutral-500 transition-colors">
                 Features
               </Link>
               <Link href="/dashboard" className="hover:text-neutral-500 transition-colors">
                 Dashboard
               </Link>
-              <Link
-                href="/login"
-                className="rounded-md border border-neutral-200 px-3 py-1.5 hover:border-neutral-400 hover:text-neutral-900 transition-colors"
-              >
-                Log in
-              </Link>
+              <AuthNav />
             </nav>
           </div>
         </header>
 
         {/* Main */}
-        <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+        <main id="main-content" className="mx-auto max-w-6xl px-6 py-8">{children}</main>
 
         {/* Footer (centered with links) */}
         <footer className="mt-16 border-t bg-white">
@@ -67,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
         </footer>
+        <AppToaster />
       </body>
     </html>
   );
