@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import FiltersBar from "@/components/filters/FiltersBar";
 import PricePerLiterChart from "@/components/charts/PricePerLiterChart";
 import SpendChart from "@/components/charts/SpendChart";
-import { totalSpent, avgLiters, avgPricePerLiter } from "@/lib/compute";
+import { totalSpent, avgLiters, avgPricePerLiter, totalLiters } from "@/lib/compute";
 import { fmtEUR, startOfYearISO, endOfYearISO } from "@/lib/utils";
 import type { FuelLog } from "@/lib/types";
 
@@ -59,6 +59,7 @@ function DashboardInner() {
   const stats = useMemo(() => ({
     total: totalSpent(logs),
     ppl: avgPricePerLiter(logs),
+    totalLiters: totalLiters(logs),
     liters: avgLiters(logs)
   }), [logs]);
 
@@ -161,7 +162,7 @@ function DashboardInner() {
 
       <FiltersBar onChange={setFilters} />
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid gap-4 md:grid-cols-4">
         <Card className="p-4">
           <div className="text-sm text-neutral-500">Total spent</div>
           <div className="text-2xl font-semibold">{fmtEUR(stats.total)}</div>
@@ -170,6 +171,12 @@ function DashboardInner() {
           <div className="text-sm text-neutral-500">Avg. price/L</div>
           <div className="text-2xl font-semibold">
             {stats.ppl ? `${stats.ppl.toFixed(3)} €/L` : "—"}
+          </div>
+        </Card>
+        <Card className="p-4">
+          <div className="text-sm text-neutral-500">Fuel bought</div>
+          <div className="text-2xl font-semibold">
+            {stats.totalLiters ? `${stats.totalLiters.toFixed(1)} L` : "—"}
           </div>
         </Card>
         <Card className="p-4">
