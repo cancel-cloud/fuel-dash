@@ -44,10 +44,10 @@
 ### Task 4: Local build, backup and automatic Portainer deployment
 **Files:** Dockerfile, compose.yaml, .dockerignore, deploy/{updater.py,Dockerfile}, scripts/backup.ts, README.md, docs/verification.md.
 **Interfaces:** Private Git deploy credential stays in host runtime secret, updater polls main and builds local commit-tagged images then updates only fuel-dash stack. App health reports version/revision. Backup pairs SQLite snapshot with receipts.
-- [ ] Test updater changed-source/retry behavior and backup restore before implementing.
-- [ ] Build and test app/OCR images, inspect host workloads, provision stack/import/bootstrap access, then push verified main and preserved branch.
-- [ ] Configure local-only updater, prove source-only main commit triggers rebuild/stack update without manual intervention.
-- [ ] Verify login/dashboard/upload/review/export/restart/restore on deployed stack; record actual checks and commit/tag release.
+- [x] Test updater changed-source/retry behavior and backup restore before implementing.
+- [x] Build and test app/OCR images, inspect host workloads, provision stack/import/bootstrap access, then push verified main and preserved branch.
+- [x] Configure local-only updater, prove source-only main commit triggers rebuild/stack update without manual intervention.
+- [x] Verify login/dashboard/upload/review/export/restart/restore on deployed stack; record actual checks and commit/tag release.
 
 ## Execution ledger
 - Approved design and explicit user instruction authorize implementation, Git pushes and stack deployment; no repeated approval pause.
@@ -68,3 +68,6 @@
 - Current cloud read comparison returned HTTP 403. No later cloud data was verified; migration scope remains the specified October 31 export.
 
 - Offline homelab OCR smoke succeeded: 46.09 seconds, 55 lines, 3/5 proposed fields; confirmation, duplicate merge, ownership denial, exports and password/logout/login passed. Temporary QA data removed. Updater stack 71 cloned/fetched main; automatic source-change rollout is next.
+
+- Task 4 complete: source-only main push automatically built, backed up and deployed af998deaa274; full post-update data/hash/integrity reconciliation passed. Final browser review-link check and live profile/car CRUD passed. Homebrew Node26 used after user correction; both task-owned browser daemons closed.
+- Final review: all critical/important findings addressed with regression tests; no deferred minor code findings. Accuracy benchmarking with labeled receipts remains an explicitly documented validation limit, not a passed check.

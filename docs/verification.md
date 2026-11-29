@@ -43,7 +43,13 @@ Date: 2026-11-29. Deployment target: standalone Docker managed by Portainer on t
 - Removed only the temporary QA account, its records and its uploaded copies after the test.
 - Observed worker memory during inference approximately 1.6 GiB (includes file cache), within its 3 GiB limit; app approximately 80 MiB at that observation. These are sampled observations, not peak resource benchmarks.
 
-Pending: source-only automatic rebuild and post-update reconciliation. App restart verified: the authenticated browser session persisted, with 30 table rows and two charts after reload. A read-only comparison against the original cloud configuration returned HTTP 403; newer cloud data could not be verified, so the imported scope remains the October 31 export.
+- Automatic update proved by pushing source commit `af998deaa274beb8f897a458401794e94fe9e215`: controller fetched main, built locally, ran tests/lint/production build, created a backup, updated stack 70 through Portainer and recorded the exact healthy revision. No manual deployment action was used for that update.
+- First controller-driven build took approximately 532 seconds including cache warm-up. OCR image was reused because its source tree was unchanged. No later-build timing guarantee is implied.
+- After that automatic update: 1 user, 1 car, 30 logs, 2 original jobs, 35 receipt records and 35 files on disk. All 35 stored SHA256 hashes match and SQLite integrity_check=ok.
+- Post-update Chrome check: 30 table rows, two charts, new Review receipts link navigates to the review page and queue controls render. This verification daemon used Homebrew Node v26.13.0 and was closed afterward.
+- Additional temporary-account live checks passed profile/name/email change with password verification, login using the new email, and car create/edit/delete. Removed the temporary account afterward.
+- Remaining limitation: OCR was smoke-tested on one real receipt, not evaluated against a manually labeled corpus or benchmarked against Tesseract. It proposed 3 of 5 fields in that sample; every receipt therefore continues to require review. The source snapshot is October 31; newer cloud data remains unverified (403).
+- The final evidence-only commit is also deployed by the same watcher. Its exact live revision is observable through `/api/health` and the updater's private deployed-state file; the release Git tag points to that final evidence commit. App restart verified: the authenticated browser session persisted, with 30 table rows and two charts after reload. A read-only comparison against the original cloud configuration returned HTTP 403; newer cloud data could not be verified, so the imported scope remains the October 31 export.
 
 ## Local Node correction
 
