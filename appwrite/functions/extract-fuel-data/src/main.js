@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { Client, Databases, Storage, Query, ID, Permission, Role } from "node-appwrite";
 import fetch from "node-fetch";
@@ -8,6 +8,10 @@ const DUPLICATE_THRESHOLD = 0.85;
 
 function toBase64(buf) {
   return Buffer.isBuffer(buf) ? buf.toString("base64") : Buffer.from(buf).toString("base64");
+}
+
+export function normalizeFileBuffer(value) {
+  return Buffer.isBuffer(value) ? value : Buffer.from(value);
 }
 
 function numNormalize(value) {
@@ -129,7 +133,7 @@ const handler = async ({ req, res, log, error }) => {
   const requestId =
     req?.headers?.["x-request-id"] ||
     req?.headers?.["X-Request-Id"] ||
-    crypto.randomUUID();
+    randomUUID();
 
   try {
     const vars = req?.variables ?? {};
@@ -199,7 +203,7 @@ const handler = async ({ req, res, log, error }) => {
       log,
     );
 
-    const fileBuffer = await storage.getFileDownload(bucketId, fileId);
+    const fileBuffer = normalizeFileBuffer(await storage.getFileDownload(bucketId, fileId));
     const receiptSha256 = createHash("sha256").update(fileBuffer).digest("hex");
 
     const existingByHash = await db.listDocuments(dbId, logsCollectionId, [
