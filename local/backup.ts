@@ -1,4 +1,5 @@
-import { version } from '../package.json';
+import packageInfo from '../package.json';
+const { version } = packageInfo;
 import {mkdirSync,copyFileSync,writeFileSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';

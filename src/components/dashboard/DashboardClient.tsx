@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -340,6 +341,9 @@ function DashboardInner({
 
           <Button type="button" variant="outline" onClick={openPicker} disabled={uploading}>
             {uploading ? "Uploading…" : "Upload Receipts"}
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/dashboard/ocr-issues">Review receipts</Link>
           </Button>
         </div>
       </div>

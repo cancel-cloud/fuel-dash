@@ -1,4 +1,5 @@
-import { version } from "../../package.json";
+import packageInfo from "../../package.json";
+const { version } = packageInfo;
 import type { Metadata } from "next";
 import Link from "next/link";
 import AuthNav from "@/components/AuthNav";

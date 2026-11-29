@@ -1,4 +1,5 @@
-import { version } from '../package.json';
+import packageInfo from '../package.json';
+const { version } = packageInfo;
 import { publishBlob } from './files';
 import { randomUUID, createHash } from 'node:crypto';
 import { readFileSync, mkdirSync } from 'node:fs';

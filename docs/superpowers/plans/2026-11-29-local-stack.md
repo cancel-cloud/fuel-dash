@@ -23,23 +23,23 @@
 ### Task 1: Persistence, local sessions and import
 **Files:** local/store.ts, local/auth.ts, scripts/manage.ts, scripts/import.ts, local/core.test.ts; src/lib/types.ts.
 **Interfaces:** Store owns users, sessions, cars, logs, receipts and jobs; list/get/put with explicit owner. Auth returns safe user and hashed session. Import consumes preserved export and produces a reconciliation manifest.
-- [ ] Write tests for password/session ownership, SQLite persistence, idempotent import and missing files; run with tsx/node test and observe missing implementation failures.
-- [ ] Implement Node SQLite migrations and transactions, scrypt sessions, strict owner reads and export import.
-- [ ] Run focused suite, check reconciled counts on a temporary database and commit.
+- [x] Write tests for password/session ownership, SQLite persistence, idempotent import and missing files; run with tsx/node test and observe missing implementation failures.
+- [x] Implement Node SQLite migrations and transactions, scrypt sessions, strict owner reads and export import.
+- [x] Run focused suite, check reconciled counts on a temporary database and commit.
 
 ### Task 2: API and client migration
 **Files:** src/app/api/[...path]/route.ts, src/lib/server/{auth,cars,fuel}.ts, src/lib/client.ts, login/settings/dashboard/OCR components; remove legacy services/function.
 **Interfaces:** Preserve existing cars/logs/summary/export contracts and $id UI identifiers; replace SDK uploads with owned multipart API. Add OCR review confirmation endpoint.
-- [ ] Write API tests for origin/auth/ownership and confirmation idempotency; observe failures.
-- [ ] Implement local endpoints, receipt limits, profile/password/logout, local summaries and client calls.
-- [ ] Implement editable OCR review/manual entry; run tests, lint/build and commit.
+- [x] Write API tests for origin/auth/ownership and confirmation idempotency; observe failures.
+- [x] Implement local endpoints, receipt limits, profile/password/logout, local summaries and client calls.
+- [x] Implement editable OCR review/manual entry; run tests, lint/build and commit.
 
 ### Task 3: OCR worker and durable jobs
 **Files:** ocr/{Dockerfile,requirements.txt,server.py}, local/{parser,jobs}.ts and tests.
 **Interfaces:** Worker accepts image/PDF bytes over internal HTTP, returns lines/boxes/confidences. App leases SQLite jobs and stores proposals, never auto-publishes logs.
-- [ ] Write parser/job tests for German units, mixed purchases, missing fields, leases/retries and duplicates; observe failures.
-- [ ] Implement bounded CPU OCR with provisioned models, deterministic extraction, durable bounded retry and restart recovery.
-- [ ] Run tests and actual receipt evaluation, record limitations and commit.
+- [x] Write parser/job tests for German units, mixed purchases, missing fields, leases/retries and duplicates; observe failures.
+- [x] Implement bounded CPU OCR with provisioned models, deterministic extraction, durable bounded retry and restart recovery.
+- [x] Run tests and actual receipt evaluation, record limitations and commit.
 
 ### Task 4: Local build, backup and automatic Portainer deployment
 **Files:** Dockerfile, compose.yaml, .dockerignore, deploy/{updater.py,Dockerfile}, scripts/backup.ts, README.md, docs/verification.md.
@@ -63,3 +63,8 @@
 
 - Ruling: actual homelab CPU is Intel Celeron J3455 without AVX. PaddlePaddle 3.2.0 model initialization exited 132 (illegal instruction). Use PaddleOCR 3.7.0 with ONNX Runtime 1.23.2 and explicit existing v5 Latin models instead; still fully local and CPU-only. Verify actual inference before deployment.
 - Build issue: pnpm 10 isolated clean install did not hoist transitive ESLint plugins that pnpm 12 had exposed locally. Declare ESLint plugins explicitly and verify a clean target build.
+
+- Deployment: Portainer stack 70 (fuel-dash) serves version 1.2.1 / 3f8387800d1a on LAN port 5482. Imported 1 user, 1 car, 30 logs, 2 legacy jobs and 35 receipts. Actual LAN browser charts/login passed; restart retained session/data. Homelab backup restored into fresh volumes and verified all 35 hashes + SQLite integrity.
+- Current cloud read comparison returned HTTP 403. No later cloud data was verified; migration scope remains the specified October 31 export.
+
+- Offline homelab OCR smoke succeeded: 46.09 seconds, 55 lines, 3/5 proposed fields; confirmation, duplicate merge, ownership denial, exports and password/logout/login passed. Temporary QA data removed. Updater stack 71 cloned/fetched main; automatic source-change rollout is next.
