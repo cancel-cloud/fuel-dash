@@ -23,3 +23,7 @@ Show the receipt alongside proposed values, source evidence and alternatives for
 ## Local evaluation before rollout
 
 Use a private, representative, manually labeled set spanning stations, photo angles, faded/blurred receipts, multi-item purchases, tax/discounts and German number formats. Compare the pinned Paddle candidate with pinned Tesseract using the **same** samples and ground truth. Report per-field exact-match and missing/incorrect rates, critical wrong totals, review rate, full-receipt correctness, cold/warm latency, peak RAM and CPU on the actual host. Keep images, labels and results local; do not upload receipts or OCR text to external services. Choose defaults only after inspecting failures and costs; retain a manual-entry path when processing fails.
+
+## Target-host compatibility finding
+
+Implementation testing found Intel Celeron J3455 (SSE4.2, no AVX). PaddlePaddle 3.2.0 initialization exited 132 (illegal instruction). The implementation therefore uses PaddleOCR 3.7.0 with ONNX Runtime 1.23.2 and explicit PP-OCRv5 mobile/Latin models; verify actual inference before claiming support. [Official inference engines](https://www.paddleocr.ai/latest/en/version3.x/inference_deployment/local_inference/inference_engine.html), [pinned engine interface](https://github.com/PaddlePaddle/PaddleOCR/blob/v3.7.0/paddleocr/_common_args.py).

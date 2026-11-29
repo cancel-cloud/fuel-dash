@@ -13,8 +13,9 @@ FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 DATABASE_PATH=/data/fuel.sqlite RECEIPTS_PATH=/receipts
 ARG APP_REVISION=development
+ARG APP_VERSION=1.2.1
 ENV APP_REVISION=$APP_REVISION
-LABEL org.opencontainers.image.version="1.2.1" org.opencontainers.image.revision=$APP_REVISION
+LABEL org.opencontainers.image.version=$APP_VERSION org.opencontainers.image.revision=$APP_REVISION
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public

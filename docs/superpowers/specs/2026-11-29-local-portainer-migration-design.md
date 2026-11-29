@@ -1,6 +1,6 @@
 # Fuel Dash 1.2.1: local Portainer migration
 
-Status: proposed design, awaiting user approval. Date: 2026-11-29.
+Status: approved for end-to-end implementation, Git publishing and Portainer stack deployment. Date: 2026-11-29.
 
 ## Intent and agreed decisions
 

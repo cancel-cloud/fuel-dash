@@ -1,3 +1,4 @@
+import { version } from '../package.json';
 import { publishBlob } from './files';
 import { randomUUID, createHash } from 'node:crypto';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -40,7 +41,7 @@ export async function handleApi(req:Request,store=getStore()):Promise<Response> 
  }
  const body=async()=>JSON.parse((await bounded(req)).toString()||'{}');
  const cookie=(value:string,age:number)=>`${SESSION_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${process.env.COOKIE_SECURE==='true'?'; Secure':''}`;
- if(path.join('/')==='health'&&method==='GET') {store.db.prepare('SELECT 1').get();return json({ok:true,version:'1.2.1',revision:process.env.APP_REVISION||'development'});}
+ if(path.join('/')==='health'&&method==='GET') {store.db.prepare('SELECT 1').get();return json({ok:true,version,revision:process.env.APP_REVISION||'development'});}
  if(path.join('/')==='auth/login'&&method==='POST') {
   const data=z.object({email:z.string().email().max(200),password:z.string().min(1).max(128)}).parse(await body());
   if(!allowLogin(store,data.email.toLowerCase())) fail(429,'Too many attempts. Try again in ten minutes.');

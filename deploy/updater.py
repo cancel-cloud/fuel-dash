@@ -57,7 +57,7 @@ class Controller:
         schema=package['fuelDashSchemaVersion']
         if old and old.get('schema',1)!=schema: raise RuntimeError('Schema-changing deployment requires a tested explicit migration; current release retained')
         env={**os.environ,'DOCKER_BUILDKIT':'0'}
-        run(['docker','build','--memory','2g','--cpu-period','100000','--cpu-quota','200000','--build-arg','APP_REVISION='+revision,'-t','fuel-dash-app:'+tag,'.'],cwd=self.repo,env=env)
+        run(['docker','build','--memory','2g','--cpu-period','100000','--cpu-quota','200000','--build-arg','APP_REVISION='+revision,'--build-arg','APP_VERSION='+version,'-t','fuel-dash-app:'+tag,'.'],cwd=self.repo,env=env)
         ocr_tree=run(['git','rev-parse',revision+':ocr'],cwd=self.repo,capture=True).strip()
         ocr_tag=old.get('ocr_tag')
         if old.get('ocr_tree')!=ocr_tree or not ocr_tag:

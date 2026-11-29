@@ -16,7 +16,8 @@ export function finishJob(store:Store,leased:Doc,result:{lines:string[];scores?:
   const current=store.get('jobs',leased.$id,leased.ownerUserId);
   if(!current||current.status!=='processing'||current.leaseToken!==leased.leaseToken)return;
   const proposal=parseReceipt(result.lines);
-  const duplicate=store.list('logs',leased.ownerUserId).find(l=>l.carId===leased.carId&&((leased.receiptSha256&&l.receiptSha256===leased.receiptSha256)||(proposal.dateIso&&String(l.date).slice(0,10)===proposal.dateIso.slice(0,10)&&proposal.priceTotal&&Math.abs(Number(l.priceTotal)-proposal.priceTotal)<0.02&&proposal.liters&&Math.abs(Number(l.liters)-proposal.liters)<0.05)));
+  const hashMatches=(l:Doc)=>Boolean(leased.receiptSha256&&(l.receiptSha256===leased.receiptSha256||[l.receiptFileId,...(Array.isArray(l.receiptFileIds)?l.receiptFileIds:[])].filter(Boolean).some(id=>store.get('receipts',String(id),leased.ownerUserId)?.sha256===leased.receiptSha256)));
+  const duplicate=store.list('logs',leased.ownerUserId).find(l=>l.carId===leased.carId&&(hashMatches(l)||(proposal.dateIso&&String(l.date).slice(0,10)===proposal.dateIso.slice(0,10)&&proposal.priceTotal&&Math.abs(Number(l.priceTotal)-proposal.priceTotal)<0.02&&proposal.liters&&Math.abs(Number(l.liters)-proposal.liters)<0.05)));
   store.put('jobs',{...current,status:error?'failed':duplicate?'duplicate':'review',leaseUntil:0,parsedPayload:JSON.stringify(proposal),rawOcr:JSON.stringify(result),duplicateOfFuelLogId:duplicate?.$id||'',errorMessage:error||proposal.warnings.join(' · ')});
  });
 }

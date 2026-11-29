@@ -60,3 +60,6 @@
 - Final review fixes: concurrent confirmations now re-read under SQLite transaction; concurrent receipt publication rechecks state and uses immutable atomic/fsynced blobs; interrupted replacement leaves original review accessible. Regression tests observed failing then green.
 - Final review fixes: decimal-dot unit prices preserved, uncorroborated overall totals withheld; unknown schema versions refused; incomplete table exports rejected; exact revision + app/OCR health required; Compose project pinned to fuel-dash; automatic schema-incompatible updates refused before cutover.
 - Ruling: three exported receipts contain permissions for a user absent from this project's user export. Their explicit fuel-log owners match the sole exported account, so import uses those row owners and reports staleFilePermissions=3; it never creates or grants access to the stale identity.
+
+- Ruling: actual homelab CPU is Intel Celeron J3455 without AVX. PaddlePaddle 3.2.0 model initialization exited 132 (illegal instruction). Use PaddleOCR 3.7.0 with ONNX Runtime 1.23.2 and explicit existing v5 Latin models instead; still fully local and CPU-only. Verify actual inference before deployment.
+- Build issue: pnpm 10 isolated clean install did not hoist transitive ESLint plugins that pnpm 12 had exposed locally. Declare ESLint plugins explicitly and verify a clean target build.

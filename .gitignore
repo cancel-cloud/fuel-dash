@@ -189,3 +189,5 @@ __pycache__/
 *.pyc
 .superpowers/
 .projectatlas/
+.playwright-cli/
+output/playwright/

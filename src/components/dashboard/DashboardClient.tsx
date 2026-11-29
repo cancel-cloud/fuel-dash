@@ -222,7 +222,7 @@ function DashboardInner({
     return () => observer.disconnect();
   }, [loadMore]);
 
-  async function askAI() {
+  async function generateSummary() {
     setBusyInsight(true);
     setInsight(null);
     try {
@@ -396,16 +396,16 @@ function DashboardInner({
 
       <Card className="p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-medium">AI Insight (on demand)</h3>
-          <Button onClick={askAI} disabled={busyInsight}>
-            {busyInsight ? "Thinking…" : "Generate Insight"}
+          <h3 className="text-lg font-medium">Local summary</h3>
+          <Button onClick={generateSummary} disabled={busyInsight}>
+            {busyInsight ? "Calculating…" : "Calculate summary"}
           </Button>
         </div>
         {insight ? (
           <pre className="rounded bg-gray-100 p-3 text-sm whitespace-pre-wrap">{insight}</pre>
         ) : (
           <p className="text-sm text-neutral-500">
-            Click to request an insight. No AI calls on reload.
+            Calculate a summary from the fuel logs in your current selection.
           </p>
         )}
       </Card>

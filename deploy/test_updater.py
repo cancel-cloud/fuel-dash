@@ -26,3 +26,33 @@ class DeploymentHealth(unittest.TestCase):
   self.assertFalse(deployment_ready([app,ocr],'new'))
   app['Config']['Env']=['APP_REVISION=new'];self.assertTrue(deployment_ready([app,ocr],'new'))
   ocr['State']['Health']['Status']='unhealthy';self.assertFalse(deployment_ready([app,ocr],'new'))
+
+class FailureRetention(unittest.TestCase):
+ def test_build_failure_keeps_last_successful_state_and_never_calls_portainer(self):
+  import json, pathlib, tempfile, subprocess
+  from unittest.mock import patch, Mock
+  from updater import Controller
+  with tempfile.TemporaryDirectory() as tmp:
+   root=pathlib.Path(tmp);repo=root/'repo';repo.mkdir();(repo/'package.json').write_text(json.dumps({'version':'1.2.1','fuelDashSchemaVersion':1}))
+   c=Controller.__new__(Controller);c.repo=repo;c.config={};c.state_path=root/'deployed.json';old={'revision':'a'*40,'schema':1};c.save(old);c.api=Mock()
+   def external(args,**kwargs):
+    if args[:3]==['git','rev-parse','origin/main']: return 'b'*40
+    if args[:2]==['docker','build']: raise subprocess.CalledProcessError(1,args)
+    return ''
+   with patch('updater.run',side_effect=external):
+    with self.assertRaises(subprocess.CalledProcessError):c.step()
+   self.assertEqual(c.state(),old);c.api.assert_not_called()
+ def test_schema_change_is_refused_before_build_or_cutover(self):
+  import json,pathlib,tempfile
+  from unittest.mock import patch,Mock
+  from updater import Controller
+  with tempfile.TemporaryDirectory() as tmp:
+   root=pathlib.Path(tmp);repo=root/'repo';repo.mkdir();(repo/'package.json').write_text(json.dumps({'version':'1.3.0','fuelDashSchemaVersion':2}))
+   c=Controller.__new__(Controller);c.repo=repo;c.config={};c.state_path=root/'deployed.json';c.save({'revision':'a'*40,'schema':1});c.api=Mock()
+   def external(args,**kwargs):
+    if args[:3]==['git','rev-parse','origin/main']:return 'b'*40
+    if args[0]=='docker':raise AssertionError('Must not touch Docker for incompatible schema')
+    return ''
+   with patch('updater.run',side_effect=external):
+    with self.assertRaisesRegex(RuntimeError,'Schema-changing'):c.step()
+   c.api.assert_not_called()

@@ -1,11 +1,12 @@
+import { version } from "../../package.json";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AuthNav from "@/components/AuthNav";
 import AppToaster from "@/components/AppToaster";
 import "./globals.css";
 
-const GH_REPO = process.env.NEXT_PUBLIC_GITHUB_URL || "#";
-const GH_PROFILE = process.env.NEXT_PUBLIC_GITHUB_PROFILE || "https://github.com";
+const GH_REPO = process.env.NEXT_PUBLIC_GITHUB_URL || "https://github.com/cancel-cloud/fuel-dash";
+const GH_PROFILE = process.env.NEXT_PUBLIC_GITHUB_PROFILE || "https://github.com/cancel-cloud";
 
 export const metadata: Metadata = {
   title: "Fuel Dashboard",
@@ -49,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="w-full flex flex-col items-center justify-center gap-2 text-sm text-neutral-600">
               <div className="flex items-center gap-2">
                 <span>© {new Date().getFullYear()}</span>
-                <span>· Fuel Dash 1.2.1</span>
+                <span>· Fuel Dash {version}</span>
                 <span>—</span>
                 <a
                   className="underline hover:no-underline"
