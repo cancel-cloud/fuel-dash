@@ -2,8 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { account } from "@/lib/appwrite";
-import { syncBridgeSession } from "@/lib/bridge";
+import { account } from "@/lib/client";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,7 +15,6 @@ export default function Protected({ children }: { children: React.ReactNode }) {
     setStatus("loading");
     try {
       await account.get();
-      await syncBridgeSession();
       setStatus("ok");
     } catch {
       setStatus("error");

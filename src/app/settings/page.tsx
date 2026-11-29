@@ -1,8 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { account } from "@/lib/appwrite";
-import { clearBridgeSession } from "@/lib/bridge";
+import { account } from "@/lib/client";
 import Protected from "@/components/Protected";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -135,13 +134,11 @@ function SettingsInner() {
     } catch {
       // ignore
     }
-    await clearBridgeSession();
     window.location.href = "/login";
   }
 
   async function logoutAll() {
     await account.deleteSessions();
-    await clearBridgeSession();
     window.location.href = "/login";
   }
 

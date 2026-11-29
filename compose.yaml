@@ -1,0 +1,46 @@
+services:
+  app:
+    image: fuel-dash-app:${IMAGE_TAG:-1.2.1-local}
+    build:
+      context: .
+      args:
+        APP_REVISION: ${APP_REVISION:-development}
+    restart: unless-stopped
+    ports:
+      - "${LAN_IP:-127.0.0.1}:${APP_PORT:-5482}:3000"
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:5482}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      OCR_URL: http://ocr:8000
+      APP_REVISION: ${APP_REVISION:-development}
+    volumes:
+      - database:/data
+      - receipts:/receipts
+      - backups:/backups
+    networks: [frontend, parsing]
+    depends_on:
+      ocr:
+        condition: service_healthy
+    mem_limit: 768m
+    cpus: 1.0
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  ocr:
+    image: fuel-dash-ocr:${OCR_TAG:-1.2.1-local}
+    build:
+      context: .
+      dockerfile: ocr/Dockerfile
+    restart: unless-stopped
+    networks: [parsing]
+    mem_limit: 3g
+    cpus: 2.0
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+networks:
+  frontend: {}
+  parsing:
+    internal: true
+volumes:
+  database: {}
+  receipts: {}
+  backups: {}

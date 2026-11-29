@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Settings, LogOut, User2 } from "lucide-react";
-import { account } from "@/lib/appwrite";
-import { clearBridgeSession, syncBridgeSession } from "@/lib/bridge";
+import { account } from "@/lib/client";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -30,12 +29,10 @@ export default function AuthNav() {
     (async () => {
       try {
         const me = await account.get();
-        await syncBridgeSession();
         if (alive) {
           setUser({ $id: me.$id, name: me.name, email: me.email });
         }
       } catch {
-        await clearBridgeSession();
         if (alive) {
           setUser(null);
         }
@@ -57,7 +54,6 @@ export default function AuthNav() {
     } catch {
       // Ignore stale session errors.
     }
-    await clearBridgeSession();
     window.location.href = "/login";
   }
 

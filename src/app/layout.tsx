@@ -9,7 +9,7 @@ const GH_PROFILE = process.env.NEXT_PUBLIC_GITHUB_PROFILE || "https://github.com
 
 export const metadata: Metadata = {
   title: "Fuel Dashboard",
-  description: "Fuel stats powered by Appwrite + OpenAI",
+  description: "Private fuel stats hosted locally",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -49,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="w-full flex flex-col items-center justify-center gap-2 text-sm text-neutral-600">
               <div className="flex items-center gap-2">
                 <span>© {new Date().getFullYear()}</span>
+                <span>· Fuel Dash 1.2.1</span>
                 <span>—</span>
                 <a
                   className="underline hover:no-underline"

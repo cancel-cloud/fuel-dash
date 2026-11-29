@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { account, storage, Permission, Role } from "@/lib/appwrite";
+import { account, uploadReceipt } from "@/lib/client";
 import { filtersToSearchParams, type DashboardFilters } from "@/lib/dashboard";
 import type { Car, FuelLog } from "@/lib/types";
 import { fmtEUR, unique } from "@/lib/utils";
@@ -101,14 +101,14 @@ function DashboardInner({
   }, [summary.years, logs]);
 
   const refreshOcrAlerts = useCallback(async () => {
-    const res = await fetch("/api/ocr/jobs?status=failed");
+    const res = await fetch("/api/ocr/jobs?status=review");
     if (!res.ok) {
       return;
     }
 
     const body = (await res.json()) as { documents: Array<{ $id: string }> };
     if (body.documents.length > 0) {
-      toast.error(`${body.documents.length} OCR issue${body.documents.length > 1 ? "s" : ""} need attention.`, {
+      toast.error(`${body.documents.length} Receipt review${body.documents.length > 1 ? "s" : ""} await confirmation.`, {
         id: "ocr-failed-sticky",
         duration: Number.POSITIVE_INFINITY,
         action: {
@@ -259,7 +259,6 @@ function DashboardInner({
       return;
     }
 
-    const bucketId = process.env.NEXT_PUBLIC_RECEIPTS_BUCKET!;
     setUploading(true);
     setUploaded({ ok: 0, fail: 0 });
 
@@ -279,11 +278,7 @@ function DashboardInner({
           const jobPayload = (await jobRes.json()) as { job: { $id: string } };
           const fileId = jobPayload.job.$id;
 
-          await storage.createFile(bucketId, fileId, file, [
-            Permission.read(Role.user(currentUserId)),
-            Permission.update(Role.user(currentUserId)),
-            Permission.delete(Role.user(currentUserId)),
-          ]);
+          await uploadReceipt(fileId, file);
 
           setUploaded((prev) => ({ ...prev, ok: prev.ok + 1 }));
         } catch {
@@ -337,7 +332,7 @@ function DashboardInner({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,application/pdf"
             multiple
             className="hidden"
             onChange={onFilesSelected}

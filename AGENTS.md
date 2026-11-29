@@ -1,27 +1,15 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
-- `src/app/` hosts Next.js App Router routes, `dashboard/` pages, and API handlers under `api/`.
-- `src/components/` collects reusable UI built on Radix and shadcn/ui.
-- `src/lib/` stores data helpers and Appwrite clients; keep business logic here.
-- `public/` serves static assets consumed by the dashboard.
-- `appwrite/functions/extract-fuel-data/` holds the receipt parsing Function with its own `package.json` and `src/main.js`.
+## Structure and commands
 
-## Build, Test, and Development Commands
-- `pnpm install` installs dependencies for the Next.js app and Appwrite function workspaces.
-- `pnpm dev` runs the web app locally with Turbopack at `http://localhost:3000`.
-- `pnpm build` compiles a production build; run it before opening a PR to catch routing or typing regressions.
-- `pnpm start` serves the production build locally.
-- `pnpm lint` executes ESLint via `eslint.config.mjs`; add `--fix` to auto-apply safe fixes.
+`src/app` contains Next.js pages and a catch-all API adapter. Shared UI is in `src/components`. Business logic is in `local/`: SQLite, auth, owned API handling, OCR jobs/parser, import and backups. `ocr/` contains the local CPU worker. `deploy/` contains the separate privileged homelab updater; app and OCR must never receive its Docker socket or Portainer secret.
 
-## Coding Style & Naming Conventions
-Author features in TypeScript and prefer React Server Components unless interactivity is required. Follow ESLint guidance and the Tailwind setup in `tailwind.config.ts`. Keep indentation at two spaces; wrap long JSX attributes onto separate lines. Use PascalCase for components (`FuelChart.tsx`), camelCase for hooks and utilities, and SCREAMING_CASE for env constants. Avoid default exports for shared utilities so imports stay discoverable.
+Use Node 22.13+ and pnpm 10.28.2. Run `pnpm test`, `pnpm lint`, `pnpm build`, plus `python3 -m unittest discover -s deploy -p 'test_*.py'` for controller changes. Tests use Vitest for local logic and preserve existing Node regression tests. Use real SQLite fixtures and focused ownership, import, job and parser tests. Never use private receipts as committed fixtures.
 
-## Testing Guidelines
-Automated tests are not yet configured. When introducing them, add Vitest + Testing Library and colocate files as `Component.test.tsx` alongside the component or under `src/__tests__/`. Cover `src/lib` helpers with focused unit tests and write smoke tests for pages. Until a harness exists, rely on `pnpm lint`, `pnpm build`, and manual dashboard flows (upload receipt, confirm charts render) before merging.
+## Style and releases
 
-## Commit & Pull Request Guidelines
-History uses conventional commit prefixes (`fix: …`, `feat: …`). Keep subjects under 72 characters and add bodies describing motivation or follow-ups. Each PR should provide: a concise summary of the change scope, screenshots or GIFs for UI adjustments, links to related Appwrite configuration changes, and the local verification checklist (`pnpm dev`, `pnpm lint`, `pnpm build`). Keep PRs scoped so reviewers can trace dashboard and function updates separately.
+TypeScript, two-space indentation, named utility exports, PascalCase components and camelCase functions. Keep business units focused. Use conventional commits under 72 characters. Preserve existing dirty work. Release images identify both package version and exact Git revision. Normal `main` pushes are built/deployed on the homelab by the updater; confirm deployed health/revision before claiming success. Update README for configuration changes.
 
-## Configuration & Secrets
-Create `.env.local` at the repo root for site keys (`NEXT_PUBLIC_APPWRITE_ENDPOINT`, `OPENAI_API_KEY`, etc.) and do not commit it. Mirror the same names in the Appwrite console for production deployments. When adding new secrets or environment flags, update `README.md` and share rotation steps with maintainers; never log sensitive values in the dashboard or function runtime.
+## Local data and secrets
+
+Persist SQLite and immutable receipts only in named local volumes. Runtime secrets and private import exports must never enter Git, Docker build contexts or logs. Keep account ownership checks on every record/file/job operation and origin checks on writes. No cloud parsing fallback or external inference dependency. Changes to SQLite schema require a versioned migration and matching backup/restore plan. Review OCR proposals before publishing logs.

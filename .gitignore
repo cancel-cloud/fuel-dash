@@ -181,3 +181,11 @@ dist/
 coverage/
 
 appwrite/functions/HowTo.md
+
+# Local application state and private deployment material
+data/
+backups/
+__pycache__/
+*.pyc
+.superpowers/
+.projectatlas/

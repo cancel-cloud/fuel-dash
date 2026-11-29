@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { account } from "@/lib/appwrite";
-import { syncBridgeSession } from "@/lib/bridge";
+import { account } from "@/lib/client";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +20,6 @@ export default function LoginPage() {
     setErr(null);
     try {
       await account.createEmailPasswordSession(email, password);
-      await syncBridgeSession();
       router.push("/dashboard");
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : "Login failed";

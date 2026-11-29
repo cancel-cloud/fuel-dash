@@ -1,19 +1,6 @@
-import "server-only";
-
-import type { Car } from "@/lib/types";
-import {
-  Query,
-  createAdminServices,
-  getCarsCollectionId,
-  getDatabaseId,
-} from "@/lib/server/appwrite";
-
-export async function listCars(ownerUserId: string): Promise<Car[]> {
-  const { db } = createAdminServices();
-  const response = await db.listDocuments<Car>(getDatabaseId(), getCarsCollectionId(), [
-    Query.equal("ownerUserId", ownerUserId),
-    Query.orderAsc("brand"),
-    Query.limit(200),
-  ]);
-  return response.documents;
+import 'server-only';
+import type { Car } from '@/lib/types';
+import { getStore } from '../../../local/store';
+export async function listCars(ownerUserId:string):Promise<Car[]> {
+ return getStore().list('cars',ownerUserId).sort((a,b)=>String(a.brand).localeCompare(String(b.brand))) as unknown as Car[];
 }

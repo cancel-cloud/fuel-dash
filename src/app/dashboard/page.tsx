@@ -2,7 +2,7 @@ import DashboardClient from "@/components/dashboard/DashboardClient";
 import { defaultToFirstCar, normalizeFilters } from "@/lib/dashboard";
 import { listCars } from "@/lib/server/cars";
 import { getDashboardSummary, listLogsPage } from "@/lib/server/fuel";
-import { requireBridgeUser } from "@/lib/server/appwrite";
+import { requireUser } from "@/lib/server/auth";
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -16,7 +16,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     year: typeof params.year === "string" ? params.year : null,
   });
 
-  const { user } = await requireBridgeUser();
+  const { user } = await requireUser();
 
   if (!user) {
     return (

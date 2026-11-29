@@ -1,8 +1,8 @@
 // src/lib/types.ts
-import type { Models } from "appwrite";
 
-// Common base is the Appwrite document meta fields ($id, $createdAt, etc.)
-export type BaseDoc = Models.Document;
+
+// Stable identifiers retained across local data imports.
+export type BaseDoc = { $id: string; $createdAt: string; $updatedAt: string };
 
 export type FuelLog = BaseDoc & {
   ownerUserId: string;
@@ -28,6 +28,8 @@ export type Car = BaseDoc & {
 };
 
 export type OCRJobStatus =
+  | "awaiting_upload"
+  | "review"
   | "pending"
   | "processing"
   | "failed"
