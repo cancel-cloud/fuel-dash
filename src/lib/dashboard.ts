@@ -40,6 +40,17 @@ export function normalizeFilters(input: FilterInput): DashboardFilters {
   };
 }
 
+export function defaultToFirstCar(
+  filters: DashboardFilters,
+  carIds: string[],
+): DashboardFilters {
+  if (filters.carId || carIds.length === 0) {
+    return filters;
+  }
+
+  return { ...filters, carId: carIds[0] };
+}
+
 export function filtersToSearchParams(filters: DashboardFilters): URLSearchParams {
   const search = new URLSearchParams();
   if (filters.carId) {

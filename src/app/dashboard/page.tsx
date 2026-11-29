@@ -1,5 +1,5 @@
 import DashboardClient from "@/components/dashboard/DashboardClient";
-import { normalizeFilters } from "@/lib/dashboard";
+import { defaultToFirstCar, normalizeFilters } from "@/lib/dashboard";
 import { listCars } from "@/lib/server/cars";
 import { getDashboardSummary, listLogsPage } from "@/lib/server/fuel";
 import { requireBridgeUser } from "@/lib/server/appwrite";
@@ -10,7 +10,7 @@ type Props = {
 
 export default async function DashboardPage({ searchParams }: Props) {
   const params = await searchParams;
-  const filters = normalizeFilters({
+  const requestedFilters = normalizeFilters({
     carId: typeof params.carId === "string" ? params.carId : null,
     granularity: typeof params.granularity === "string" ? params.granularity : null,
     year: typeof params.year === "string" ? params.year : null,
@@ -21,7 +21,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   if (!user) {
     return (
       <DashboardClient
-        initialFilters={filters}
+        initialFilters={requestedFilters}
         initialCars={[]}
         initialSummary={{ total: 0, ppl: 0, totalLiters: 0, liters: 0, count: 0, years: [] }}
         initialLogsPage={{ documents: [], nextCursor: null, hasMore: false }}
@@ -29,8 +29,12 @@ export default async function DashboardPage({ searchParams }: Props) {
     );
   }
 
-  const [cars, summary, firstPage] = await Promise.all([
-    listCars(user.$id),
+  const cars = await listCars(user.$id);
+  const filters = defaultToFirstCar(
+    requestedFilters,
+    cars.map((car) => car.$id),
+  );
+  const [summary, firstPage] = await Promise.all([
     getDashboardSummary(user.$id, filters),
     listLogsPage(user.$id, filters, { limit: 50, cursor: null }),
   ]);

@@ -370,7 +370,12 @@ function SettingsInner() {
           <div className="flex items-end">
             {editingId ? (
               <div className="flex w-full gap-2">
-                <Button type="button" onClick={saveEdit} disabled={carsBusy} className="w-full">
+                <Button
+                  type="button"
+                  onClick={saveEdit}
+                  disabled={carsBusy}
+                  className="min-w-0 flex-1"
+                >
                   Save
                 </Button>
                 <Button
@@ -380,7 +385,7 @@ function SettingsInner() {
                     setEditingId(null);
                     setDraft(emptyDraft());
                   }}
-                  className="w-full"
+                  className="min-w-0 flex-1"
                 >
                   Cancel
                 </Button>
