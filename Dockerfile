@@ -21,7 +21,7 @@ COPY --from=build --chown=node:node /app/scripts ./scripts
 RUN mkdir /data /receipts /backups && chown node:node /data /receipts /backups
 USER node
 ARG APP_REVISION=development
-ARG APP_VERSION=1.2.1
+ARG APP_VERSION=1.2.2
 ENV APP_REVISION=$APP_REVISION
 LABEL org.opencontainers.image.version=$APP_VERSION org.opencontainers.image.revision=$APP_REVISION
 EXPOSE 3000

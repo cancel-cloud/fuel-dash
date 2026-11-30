@@ -1,6 +1,6 @@
-# Fuel Dash 1.2.1
+# Fuel Dash 1.2.2
 
-A private fuel dashboard running on your homelab: Next.js, SQLite, local receipt files and a CPU PaddleOCR worker. Receipt processing and storage stay local. Initial dependency/model downloads and GitHub source updates require internet; the running parser does not.
+A private fuel dashboard running on your homelab: Next.js, SQLite, local receipt files and a CPU PaddleOCR/Tesseract worker. Receipt processing and storage stay local. Initial dependency/model downloads and GitHub source updates require internet; the running parser does not.
 
 ## Development
 
@@ -25,7 +25,7 @@ LAN_IP=127.0.0.1 APP_PORT=5482 APP_ORIGIN=http://127.0.0.1:5482 docker compose u
 
 The app publishes one port; OCR has no published port and is attached only to an internal network. Named volumes hold SQLite, original receipts and backups. An admin creates/resets accounts using `node --import tsx scripts/manage.ts create-user EMAIL` or `password EMAIL` inside the app container; pass the password through standard input. Resetting a password revokes existing sessions. Use Settings to change your password normally.
 
-Uploads accept JPEG, PNG, WebP and PDF (20 MiB maximum, five PDF pages, bounded image sizes). The local worker reads text and the app proposes fuel fields. Open **Receipt review**, check/correct every field, then confirm. Failed OCR still allows manual field entry. Duplicate receipts can be attached to an existing log or explicitly kept. No receipt silently becomes a final fuel log. Insights are calculated from your owned local records.
+Uploads accept JPEG, PNG, WebP and PDF (20 MiB maximum, five PDF pages, bounded image sizes). The local worker runs PaddleOCR and an independent Tesseract reader (English Latin model) entirely on the CPU. The app prefers a complete, arithmetically consistent reading, uses the second reader when the first is incomplete or contradictory, and clears conflicting numeric/date fields when both complete readers disagree. No missing number is invented from arithmetic. If the second reader fails, the review shows a warning; manual entry remains available. The app proposes fuel fields. Open **Receipt review**, check/correct every field, then confirm. Failed OCR still allows manual field entry. Duplicate receipts can be attached to an existing log or explicitly kept. No receipt silently becomes a final fuel log. Insights are calculated from your owned local records.
 
 ## Automatic homelab updates
 
@@ -64,7 +64,7 @@ For recovery, stop only the Fuel Dash app, preserve the current volumes, restore
 
 - `src/`: existing dashboard, charts, settings, review UI and same-origin API adapter.
 - `local/`: SQLite, sessions, owned APIs, durable jobs, deterministic parser, export importer and backup implementation/tests.
-- `ocr/`: isolated Python/PaddleOCR engine and image with provisioned model files.
+- `ocr/`: isolated Python/PaddleOCR and Tesseract engines and image with provisioned model files.
 - `deploy/`: separate homelab update controller and management stack.
 - `scripts/`: local administration and backups.
 
