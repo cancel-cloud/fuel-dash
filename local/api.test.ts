@@ -71,3 +71,13 @@ it('adds preview metadata only from receipts owned by the job owner',async()=>{
  expect(body.documents.find((j:{$id:string})=>j.$id==='our-job')).toMatchObject({receiptMimeType:'image/jpeg',receiptName:'ours.jpg'});
  expect(JSON.stringify(body)).not.toContain('private-name.png');
 });
+it('exports every owned original including unlinked uploads, without foreign files',async()=>{
+ const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs');const {tmpdir}=await import('node:os');const {join}=await import('node:path');const {default:JSZip}=await import('jszip');
+ const dir=mkdtempSync(join(tmpdir(),'original-archive-'));process.env.RECEIPTS_PATH=dir;
+ try {
+  for(const id of ['linked','unlinked','foreign']){writeFileSync(join(dir,id),Buffer.from(id));store.put('receipts',{$id:id,ownerUserId:id==='foreign'?'b':'a',name:id+'.jpg'});}
+  store.put('logs',{$id:'l',ownerUserId:'a',carId:'c',receiptFileId:'linked'});
+  const res=await handleApi(req('exports/originals.zip?carId=other'),store);expect(res.status).toBe(200);
+  const zip=await JSZip.loadAsync(await res.arrayBuffer());expect(Object.keys(zip.files).sort()).toEqual(['linked-linked.jpg','unlinked-unlinked.jpg']);expect(await zip.file('unlinked-unlinked.jpg')!.async('string')).toBe('unlinked');
+ } finally {delete process.env.RECEIPTS_PATH;rmSync(dir,{recursive:true});}
+});

@@ -30,6 +30,7 @@ function ReviewQueue() {
     <header>
       <h1 className="text-2xl font-semibold">Receipt review</h1>
       <p className="text-sm text-neutral-600">Check proposed values against the saved original. Nothing is added to your fuel logs until you confirm. Original images stay saved after confirmation or replacement.</p>
+      <Button asChild variant="outline" className="mt-3"><a href="/api/exports/originals.zip">Download all saved originals</a></Button>
     </header>
     <div className="flex flex-wrap gap-2" aria-label="Receipt queues">
       {['attention', 'review', 'awaiting_upload', 'pending', 'processing', 'failed', 'duplicate', 'finished', 'replaced'].map(s => <Button key={s} aria-pressed={status === s} variant={status === s ? 'default' : 'outline'} onClick={() => setStatus(s)}>{receiptQueueLabels[s]}</Button>)}

@@ -166,10 +166,10 @@ export async function handleApi(req:Request,store=getStore()):Promise<Response> 
    const cell=(v:unknown)=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replace(/"/g,'""')+'"';
    return new Response([keys.join(','),...logs.map(l=>keys.map(k=>cell(l[k])).join(','))].join('\r\n'),{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="fuel-logs.csv"','Cache-Control':'no-store'}});
   }
-  if(path[1]==='receipts.zip') {
-   const zip=new JSZip();const ids=new Set(logs.flatMap(l=>Array.isArray(l.receiptFileIds)&&l.receiptFileIds.length?l.receiptFileIds:[l.receiptFileId]).filter(Boolean));
+  if(path[1]==='receipts.zip'||path[1]==='originals.zip') {
+   const zip=new JSZip();const ids=new Set(path[1]==='originals.zip'?store.list('receipts',owner).map(r=>r.$id):logs.flatMap(l=>Array.isArray(l.receiptFileIds)&&l.receiptFileIds.length?l.receiptFileIds:[l.receiptFileId]).filter(Boolean));
    for(const id of ids){const r=owned(store,'receipts',String(id),owner);zip.file(r.$id+'-'+String(r.name).replace(/[^\w.\-]/g,'_'),readFileSync(join(receiptDir(),r.$id)));}
-   return new Response(new Uint8Array(await zip.generateAsync({type:'nodebuffer'})),{headers:{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="receipts.zip"','Cache-Control':'no-store'}});
+   return new Response(new Uint8Array(await zip.generateAsync({type:'nodebuffer'})),{headers:{'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${path[1]==='originals.zip'?'all-original-receipts':'receipts'}.zip"`,'Cache-Control':'no-store'}});
   }
  }
  return json({error:'Not found'},404);

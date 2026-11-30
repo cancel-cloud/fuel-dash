@@ -4,7 +4,7 @@
 
 Backed up SQLite and all 35 original files before persisting the existing receipt's user-confirmed values, integer amount representations and confirmation metadata. The record and its existing original-file link were retained; no duplicate log or production test job was created. The numeric values already matched the imported record, but the user's verification is now explicitly recorded.
 
-The original exists and matches its stored SHA256 checksum in the named `fuel-dash_receipts` volume mounted at `/receipts`. No restore or replacement was necessary. Upload confirmation and replacement never delete originals. Saved logs now link to every attached image, and review history includes completed and replaced jobs.
+The original exists and matches its stored SHA256 checksum in the named `fuel-dash_receipts` volume mounted at `/receipts`. No restore or replacement was necessary. Upload confirmation and replacement never delete originals. Saved logs now link to every attached image, and review history includes completed and replaced jobs. Five originals have no log/job reference; the all-originals ZIP includes every owned image, including these unlinked files, independent of dashboard filters.
 
 No SQLite table/schema or OCR engine/image changes. Confirmation metadata is part of the existing JSON record, so the normal full-record backup preserves it.
 
@@ -18,7 +18,7 @@ Completed jobs display their saved corrected values without active historical wa
 
 ## Checks
 
-- 30 Vitest tests and 4 existing Node regression tests pass, including partial conflicts, station identity, owned attention/finished queues, owner-scoped preview metadata, retained private receipt bytes and security headers. Lint and production build pass.
+- 31 Vitest tests and 4 existing Node regression tests pass, including partial conflicts, station identity, owned attention/finished queues, owner-scoped preview metadata, retained private receipt bytes and security headers. The all-originals archive test checks byte retention, unlinked inclusion, filter independence and exclusion of another account’s files. Lint and production build pass.
 - Independent read-only review found stale-form and historical-warning issues; these were corrected and reviewed again. Final metadata and preview changes also passed review.
 - Isolated browser fixture: dashboard notice and popup counted both review and failed jobs; popup opened the attention page; differing liters and unit prices were displayed beside the saved original. Selecting values from different readers and entering the printed total persisted the correction. Completed history displayed the saved values and removed the active disagreement warning. Original file remained available after confirmation.
 - Browser image check uses a real private receipt outside the repository. Screenshots, labels, fixture database and read-back evidence stay in the private validation directory; no private receipts are committed or included in Docker build contexts.
