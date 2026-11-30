@@ -17,6 +17,7 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(kwargs['input'], b'private-image-bytes')
         self.assertEqual(kwargs['timeout'], 20)
         self.assertTrue(kwargs['check'])
+        self.assertEqual(kwargs['env']['OMP_THREAD_LIMIT'], '1')
 
     @patch('readers.subprocess.run', side_effect=subprocess.TimeoutExpired('tesseract', 20))
     def test_reader_failure_is_not_a_successful_empty_read(self, run):

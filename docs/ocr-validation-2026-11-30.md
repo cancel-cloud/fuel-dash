@@ -16,7 +16,7 @@ The revised parser gives **9/10 complete matches** against the independent readi
 
 ## Local fallback
 
-The worker now also runs Tesseract's English Latin model through stdin/stdout, with a 20-second subprocess timeout per page. It receives the same orientation-corrected, bounded image as PaddleOCR. No temporary receipt files or cloud calls are involved. Model packages are provisioned during the Docker build.
+The worker now also runs Tesseract's English Latin model through stdin/stdout, with a 20-second subprocess timeout per page and `OMP_THREAD_LIMIT=1`. The host fault-injection test exposed a multithreading timeout; the explicit thread limit avoids that overhead (see [Tesseract FAQ](https://tesseract-ocr.github.io/tessdoc/FAQ#can-i-increase-speed-of-ocr)). It receives the same orientation-corrected, bounded image as PaddleOCR. No temporary receipt files or cloud calls are involved. Model packages are provisioned during the Docker build.
 
 The app uses an independently consistent complete fallback if the primary read is incomplete or contradictory. When two otherwise complete consistent reads disagree on date or numeric fields, those fields are cleared and review is requested. Incomplete/noisy fallback text cannot overwrite the primary reading. A failed fallback is reported as a review warning. Primary initialization/inference failure can use Tesseract; loss of both readers fails the job and still permits manual entry.
 
