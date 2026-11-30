@@ -1,4 +1,5 @@
-export type Proposal = { stationName: string; dateIso: string | null; liters: number | null; pricePerLiter: number | null; priceTotal: number | null; currency: string; warnings: string[] };
+import type { ReceiptConflict, ReceiptField } from './receipt-review';
+export type Proposal = { stationName: string; dateIso: string | null; liters: number | null; pricePerLiter: number | null; priceTotal: number | null; currency: string; warnings: string[]; conflicts?: ReceiptConflict[] };
 export type OcrResult = { lines: string[]; alternatives?: { lines: string[]; engine?: string }[]; fallbackError?: boolean };
 const number = (v?: string) => v ? Number(v.replace(',', '.')) : null;
 const fuel = /diesel|super|benzin|ultimate|v-power|e10|e5|kraftstoff/i;
@@ -56,7 +57,18 @@ export function parseOcrResult(result: OcrResult): Proposal {
   const usable = (p: Proposal) => Boolean(p.liters && p.pricePerLiter && p.priceTotal && p.dateIso && !p.warnings.includes('Fuel amounts disagree'));
   const fallback = alternatives.find(usable);
   const selected = !usable(primary) && fallback ? fallback : primary;
-  const proposal = { ...selected, stationName: selected.stationName || primary.stationName, warnings: [...selected.warnings] };
+  const readers = [{ engine: 'PaddleOCR', proposal: primary }, ...(result.alternatives || []).map((r, i) => ({ engine: r.engine === 'tesseract' ? 'Tesseract' : r.engine || `Reader ${i + 2}`, proposal: alternatives[i] }))];
+  const conflicts: ReceiptConflict[] = (['liters', 'pricePerLiter', 'priceTotal', 'dateIso', 'stationName'] as ReceiptField[]).flatMap(field => {
+    const readings = readers.flatMap(r => r.proposal[field] === null || r.proposal[field] === '' ? [] : [{ engine: r.engine, value: r.proposal[field]! }]);
+    const identities = readings.map(r => {
+      if (field !== 'stationName') return r.value;
+      const compact = String(r.value).toLowerCase().replace(/\s/g, '');
+      const brand = compact.match(/total|shell|aral|esso|jet|avia|hoyer|hem|omv|agip|bft|^ed|^eni|^star/)?.[0];
+      return brand || compact;
+    });
+    return new Set(identities).size > 1 ? [{ field, readings }] : [];
+  });
+  const proposal = { ...selected, conflicts, stationName: selected.stationName || primary.stationName, warnings: [...selected.warnings] };
   if (selected !== primary) proposal.warnings.push('Used local OCR fallback');
   // A complete independent reader can challenge another complete reading.
   // Incomplete/noisy fallback output cannot overwrite primary values.
@@ -65,7 +77,7 @@ export function parseOcrResult(result: OcrResult): Proposal {
       if (other[key] !== selected[key]) { Object.assign(proposal, { [key]: null }); }
     }
   }
-  if (['liters', 'pricePerLiter', 'priceTotal', 'dateIso'].some(key => proposal[key as keyof Proposal] !== selected[key as keyof Proposal])) proposal.warnings.push('OCR readers disagree; review blank fields');
+  if (conflicts.length) proposal.warnings.push('OCR readers disagree; check values against the original receipt');
   if (result.fallbackError) proposal.warnings.push('Local OCR fallback unavailable; verify receipt');
   return proposal;
 }

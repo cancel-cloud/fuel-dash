@@ -1,3 +1,4 @@
+import { matchesReceiptQueue } from './receipt-review';
 import packageInfo from '../package.json';
 const { version } = packageInfo;
 import { publishBlob } from './files';
@@ -94,7 +95,7 @@ export async function handleApi(req:Request,store=getStore()):Promise<Response> 
   if(!/^[\w.-]+$/.test(path[1])||path[1]==='.'||path[1]==='..') fail(404,'Not found');
   if(method==='GET') {
    const receipt=owned(store,'receipts',path[1],owner);
-   return new Response(readFileSync(join(receiptDir(),receipt.$id)),{headers:{'Content-Type':String(receipt.mimeType),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Content-Disposition':`inline; filename*=UTF-8''${encodeURIComponent(String(receipt.name))}`}});
+   return new Response(readFileSync(join(receiptDir(),receipt.$id)),{headers:{'Content-Type':String(receipt.mimeType),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; sandbox",'Content-Disposition':`inline; filename*=UTF-8''${encodeURIComponent(String(receipt.name))}`}});
   }
   if(method==='POST') {
    const job=owned(store,'jobs',path[1],owner);if(job.status!=='awaiting_upload') fail(409,'Job already has an upload');
@@ -117,7 +118,7 @@ export async function handleApi(req:Request,store=getStore()):Promise<Response> 
  }
  if(path[0]==='ocr'&&path[1]==='jobs') {
   if(path.length===2&&method==='GET') {
-   const status=url.searchParams.get('status');return json({documents:store.list('jobs',owner).filter(j=>!status||j.status===status).sort((a,b)=>String(b.$createdAt).localeCompare(String(a.$createdAt)))});
+   const status=url.searchParams.get('status');return json({documents:store.list('jobs',owner).filter(j=>matchesReceiptQueue(String(j.status),status)).sort((a,b)=>String(b.$createdAt).localeCompare(String(a.$createdAt))).map(job=>{const receipt=store.get('receipts',String(job.receiptFileId),owner);return {...job,receiptMimeType:receipt?.mimeType||'',receiptName:receipt?.name||''};})});
   }
   if(path[2]==='create'&&method==='POST') {
    const data=z.object({carId:z.string().min(1)}).parse(await body());owned(store,'cars',data.carId,owner);

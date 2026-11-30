@@ -45,3 +45,29 @@ it('keeps original review job available until replacement is uploaded',async()=>
  expect((await handleApi(req('ocr/jobs/old/replace','POST',{}),store)).status).toBe(201);
  expect(store.get('jobs','old','a')?.status).toBe('failed');
 });
+it('includes failed, duplicate and incomplete uploads in the owned attention queue',async()=>{
+ for(const [id,status] of [['r','review'],['f','failed'],['d','duplicate'],['a','awaiting_upload'],['p','processing'],['c','completed']]) store.put('jobs',{$id:id,ownerUserId:'a',status});
+ store.put('jobs',{$id:'private',ownerUserId:'b',status:'failed'});
+ const body=await (await handleApi(req('ocr/jobs?status=attention'),store)).json();
+ expect(body.documents.map((j:{$id:string})=>j.$id).sort()).toEqual(['a','d','f','r']);
+ const finished=await (await handleApi(req('ocr/jobs?status=finished'),store)).json();
+ expect(finished.documents.map((j:{$id:string})=>j.$id)).toEqual(['c']);
+});
+it('serves saved originals with private caching and sandboxed image-viewer styles',async()=>{
+ const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const dir=mkdtempSync(join(tmpdir(),'receipt-view-'));process.env.RECEIPTS_PATH=dir;
+ try {
+  const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aA1cAAAAASUVORK5CYII=','base64');writeFileSync(join(dir,'image'),bytes);
+  store.put('receipts',{$id:'image',ownerUserId:'a',mimeType:'image/png',name:'test.png'});
+  const res=await handleApi(req('receipts/image'),store);expect(res.status).toBe(200);expect(res.headers.get('cache-control')).toBe('private, no-store');expect(res.headers.get('content-security-policy')).toContain("style-src 'unsafe-inline'");expect(res.headers.get('content-security-policy')).toContain("default-src 'none'");expect(res.headers.get('content-security-policy')).toContain('sandbox');expect(Buffer.from(await res.arrayBuffer())).toEqual(bytes);
+ } finally {delete process.env.RECEIPTS_PATH;rmSync(dir,{recursive:true});}
+});
+it('adds preview metadata only from receipts owned by the job owner',async()=>{
+ store.put('receipts',{$id:'ours',ownerUserId:'a',mimeType:'image/jpeg',name:'ours.jpg'});
+ store.put('receipts',{$id:'theirs',ownerUserId:'b',mimeType:'image/png',name:'private-name.png'});
+ store.put('jobs',{$id:'our-job',ownerUserId:'a',receiptFileId:'ours',status:'review'});
+ store.put('jobs',{$id:'foreign-reference',ownerUserId:'a',receiptFileId:'theirs',status:'review'});
+ const body=await (await handleApi(req('ocr/jobs?status=attention'),store)).json();
+ expect(body.documents.find((j:{$id:string})=>j.$id==='our-job')).toMatchObject({receiptMimeType:'image/jpeg',receiptName:'ours.jpg'});
+ expect(JSON.stringify(body)).not.toContain('private-name.png');
+});

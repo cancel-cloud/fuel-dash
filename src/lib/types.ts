@@ -43,11 +43,14 @@ export type OCRJob = BaseDoc & {
   ownerUserId: string;
   carId: string;
   receiptFileId: string;
+  receiptMimeType?: string;
+  receiptName?: string;
   receiptSha256?: string;
   status: OCRJobStatus;
   attemptCount: number;
   errorMessage?: string;
   parsedPayload?: string;
+  confirmedPayload?: string;
   fuelLogId?: string;
   duplicateOfFuelLogId?: string;
   supersededByJobId?: string;

@@ -1,6 +1,6 @@
 services:
   app:
-    image: fuel-dash-app:${IMAGE_TAG:-1.2.2-local}
+    image: fuel-dash-app:${IMAGE_TAG:-1.2.3-local}
     build:
       context: .
       args:
@@ -26,7 +26,7 @@ services:
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
   ocr:
-    image: fuel-dash-ocr:${OCR_TAG:-1.2.2-local}
+    image: fuel-dash-ocr:${OCR_TAG:-1.2.3-local}
     build:
       context: .
       dockerfile: ocr/Dockerfile

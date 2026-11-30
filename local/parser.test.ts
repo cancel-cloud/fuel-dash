@@ -15,7 +15,7 @@ it('uses an independently consistent fallback, and flags conflicting engines',()
  const p=parseOcrResult({lines:['unreadable'],alternatives:[{lines:good,engine:'tesseract'}]});
  expect(p.priceTotal).toBe(67.96);expect(p.warnings).toContain('Used local OCR fallback');
  const conflict=parseOcrResult({lines:good,alternatives:[{lines:['ARAL','28.11.2026','40,00 Liter','1,699 EUR/Liter','Summe 67,96 EUR'],engine:'tesseract'}]});
- expect(conflict.dateIso).toBeNull();expect(conflict.warnings).toContain('OCR readers disagree; review blank fields');
+ expect(conflict.dateIso).toBeNull();expect(conflict.warnings).toContain('OCR readers disagree; check values against the original receipt');
 });
 it('does not silently repair contradictory fuel arithmetic',()=>{
  const p=parseReceipt(['ARAL','29.11.2026','40,00 Liter','1,799 EUR/Liter','Diesel 67,96 EUR']);
@@ -30,4 +30,20 @@ it('handles OCR currency and unit glyphs only in a fuel context',()=>{
  expect(p.liters).toBe(40);expect(p.pricePerLiter).toBe(1.699);expect(p.priceTotal).toBe(67.96);
  const split=parseReceipt(['ARAL','40,00 Liter','Diesel','€','67,96','1,699','Eu','/Liter']);
  expect(split.pricePerLiter).toBe(1.699);
+});
+it('reports partial reader disagreements even when neither reading is complete',()=>{
+ const p=parseOcrResult({lines:['ARAL','29.11.2026','39,90 Liter','1,699 EUR/Liter'],alternatives:[{engine:'tesseract',lines:['ARAL','29.11.2026','40,00 Liter','1,599 EUR/Liter']}]});
+ expect(p.conflicts).toEqual([
+  {field:'liters',readings:[{engine:'PaddleOCR',value:39.9},{engine:'Tesseract',value:40}]},
+  {field:'pricePerLiter',readings:[{engine:'PaddleOCR',value:1.699},{engine:'Tesseract',value:1.599}]},
+ ]);
+ expect(p.warnings).toContain('OCR readers disagree; check values against the original receipt');
+});
+it('does not call a missing fallback field a disagreement',()=>{
+ const p=parseOcrResult({lines:['ARAL','40,00 Liter'],alternatives:[{engine:'tesseract',lines:['ARAL']}]});
+ expect(p.conflicts).toEqual([]);
+});
+it('reports different station brands but accepts extra header text for the same brand',()=>{
+ expect(parseOcrResult({lines:['ARAL'],alternatives:[{engine:'tesseract',lines:['SHELL'] }]}).conflicts).toEqual([{field:'stationName',readings:[{engine:'PaddleOCR',value:'ARAL'},{engine:'Tesseract',value:'SHELL'}]}]);
+ expect(parseOcrResult({lines:['HEM'],alternatives:[{engine:'tesseract',lines:['HEM Tankstelle']}]}).conflicts).toEqual([]);
 });

@@ -84,6 +84,8 @@ function DashboardInner({
   const [busyInsight, setBusyInsight] = useState(false);
   const [insight, setInsight] = useState<string | null>(null);
 
+  const [attentionCount, setAttentionCount] = useState(0);
+  const alertSignature = useRef("");
   const [uploading, setUploading] = useState(false);
   const [uploaded, setUploaded] = useState({ ok: 0, fail: 0 });
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -102,18 +104,22 @@ function DashboardInner({
   }, [summary.years, logs]);
 
   const refreshOcrAlerts = useCallback(async () => {
-    const res = await fetch("/api/ocr/jobs?status=review");
+    const res = await fetch("/api/ocr/jobs?status=attention");
     if (!res.ok) {
       return;
     }
 
-    const body = (await res.json()) as { documents: Array<{ $id: string }> };
+    const body = (await res.json()) as { documents: Array<{ $id: string; status: string }> };
+    setAttentionCount(body.documents.length);
+    const signature = body.documents.map(j => `${j.$id}:${j.status}`).sort().join("|");
+    if (signature === alertSignature.current) return;
+    alertSignature.current = signature;
     if (body.documents.length > 0) {
-      toast.error(`${body.documents.length} Receipt review${body.documents.length > 1 ? "s" : ""} await confirmation.`, {
+      toast.error(`${body.documents.length} receipt${body.documents.length > 1 ? "s" : ""} need${body.documents.length === 1 ? "s" : ""} your attention.`, {
         id: "ocr-failed-sticky",
         duration: Number.POSITIVE_INFINITY,
         action: {
-          label: "Open Issues",
+          label: "Review receipts",
           onClick: () => router.push("/dashboard/ocr-issues"),
         },
       });
@@ -296,6 +302,7 @@ function DashboardInner({
     const date = new Date(log.date || log.$createdAt).toLocaleDateString("de-DE");
     return {
       id: log.$id,
+      receiptIds: [...new Set([log.receiptFileId, ...(log.receiptFileIds || [])].filter((id): id is string => Boolean(id)))],
       date,
       station: log.stationName || "Unknown",
       total: fmtEUR(log.priceTotal),
@@ -308,6 +315,10 @@ function DashboardInner({
 
   return (
     <div className="space-y-6">
+      {attentionCount > 0 && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded border border-amber-300 bg-amber-50 p-4 text-amber-950">
+        <div><strong>{attentionCount} {attentionCount === 1 ? 'receipt needs' : 'receipts need'} your attention</strong><p className="text-sm">Check uncertain values, failed OCR, possible duplicates or unfinished uploads against the saved originals.</p></div>
+        <Button asChild variant="outline"><Link href="/dashboard/ocr-issues">Review receipts</Link></Button>
+      </div>}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 className="text-xl font-semibold text-balance">Overview</h2>
@@ -432,6 +443,7 @@ function DashboardInner({
                   <th className="px-2 py-2 font-medium">Liters</th>
                   <th className="px-2 py-2 font-medium">Price/L</th>
                   <th className="px-2 py-2 font-medium">Total</th>
+                  <th className="px-2 py-2 font-medium">Original receipt</th>
                 </tr>
               </thead>
               <tbody>
@@ -442,6 +454,7 @@ function DashboardInner({
                     <td className="px-2 py-2">{row.liters}</td>
                     <td className="px-2 py-2">{row.ppl}</td>
                     <td className="px-2 py-2">{row.total}</td>
+                    <td className="px-2 py-2"><div className="flex flex-wrap gap-2">{row.receiptIds.map((id, i) => <a key={id} className="underline" href={`/api/receipts/${encodeURIComponent(id)}`} target="_blank" rel="noreferrer">{row.receiptIds.length === 1 ? 'View receipt' : `Receipt ${i + 1}`}</a>)}{row.receiptIds.length === 0 && <span className="text-neutral-500">No image attached</span>}</div></td>
                   </tr>
                 ))}
               </tbody>
