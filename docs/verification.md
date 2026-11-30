@@ -54,3 +54,7 @@ Date: 2026-11-29. Deployment target: standalone Docker managed by Portainer on t
 ## Local Node correction
 
 The Playwright CLI originally resolved Node through the existing `~/.local/bin/node` symlink to the Hermes runtime. On the user’s instruction, stopped that task-owned daemon (PID 5622) and explicitly selected Homebrew Node v26.13.0 through a task-local PATH for all remaining local commands. No global shell configuration or symlinks were changed. Tests, lint and production build pass under Homebrew Node; the Docker application continues to use the official Node 22 image.
+
+## 1.2.2 extraction follow-up
+
+The 1.2.1 one-receipt smoke test above was insufficient to establish extraction quality. The parser fixes, local Tesseract fallback, independent readings of twelve receipts, host fault injection and current limitations are recorded in [the November 30 validation report](ocr-validation-2026-11-30.md).

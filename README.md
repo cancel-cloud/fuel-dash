@@ -68,4 +68,4 @@ For recovery, stop only the Fuel Dash app, preserve the current volumes, restore
 - `deploy/`: separate homelab update controller and management stack.
 - `scripts/`: local administration and backups.
 
-The former cloud implementation is preserved on branch `appwrite-implementation`. It has no runtime role in this release. See `docs/verification.md` for observed deployment evidence and limitations.
+The former cloud implementation is preserved on branch `appwrite-implementation`. It has no runtime role in this release. See [migration verification](docs/verification.md) and [receipt validation](docs/ocr-validation-2026-11-30.md) for observed evidence and limitations.

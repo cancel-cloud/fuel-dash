@@ -22,6 +22,20 @@ The app uses an independently consistent complete fallback if the primary read i
 
 Both readers can make the same error, and arithmetic consistency is not proof of correctness. Receipt review remains part of the product workflow. The fallback does not rescue the worn sample in the local comparison, and no improvement attributable to Tesseract is claimed on this ten-receipt set.
 
-## Verification status
+## Final homelab verification
 
-Local checks: 24 Vitest tests, 4 existing Node regression tests and 2 Python reader tests pass; lint and production build pass using Homebrew Node. Target-image build, live revision/health checks and repeat inference on the homelab are pending at the time of this source commit.
+- Repeated inference on all ten development receipts plus **two additional held-out receipts**, selected and read after the parser was frozen. A duplicate photo was excluded. Both held-out receipts matched all five fields; the parser was not changed to fit them.
+- Final worker image: `fuel-dash-ocr:1.2.2-7a11f0b4df52`, image SHA256 `fae775042c721743ecb5e5137fafd7f91f827881de86256255275f148c2f7dee`. The isolated evaluation worker and production worker use this identical image. Hashes of server, reader, engine and requirements files match committed source. The worker remains on the internal parsing network, with no published port.
+- **11/12 complete five-field matches** against independent visual readings. **57/58 scorable fields matched**; two ambiguous fields on the worn receipt are excluded. The remaining scorable field is a missing fuel-total proposal on that same receipt. It remains flagged for manual entry. This selected, small set is not a general accuracy estimate.
+- All twelve requests returned HTTP 200 with no Tesseract fallback errors. The independent fallback did not increase the complete-match count on this sample; the main improvement came from the field parser.
+- Fault injection: a separate worker with the primary reader deliberately unavailable returned all five correct fields on a real labeled receipt via Tesseract in **9.84 seconds**. Before limiting Tesseract threads, this same fault check exposed a timeout; the corrected reader passed at full image resolution.
+- Running application path: live production OCR response passed through `finishJob` using an in-memory SQLite store, yielding all five correct fields, status `review`, and zero published logs. This exercised the actual job parser without changing production data.
+- OCR health endpoint remained responsive during inference (observed HTTP 200 in 187 ms). Production app and OCR health checks passed, with `/api/health` reporting 1.2.2 and the expected source revision.
+- Production record digest unchanged before/after: 1 user, 1 car, 30 logs, 2 original jobs and 35 receipts; SQLite integrity check passed. All 35 immutable files match their stored SHA256 checksums.
+- Automated checks pass: 24 Vitest tests, 4 existing Node regressions, 2 Python reader tests and 7 controller tests; lint and production build. Local Node commands used Homebrew Node; target image uses official Node 22. The target image build also ran tests, lint and production build.
+
+## Deployment details
+
+An initial OCR rebuild missed the existing dependency cache because the bootstrap tar context used UID/GID 501/20 while the updater checkout used 0/0. File contents were identical. The worker was built from committed source with matching context ownership to reuse the existing installed dependencies and model weights; its verified image/tree were registered in updater state. The updater then performed its normal backup, stack cutover and exact-revision health checks. Normal application updates remain driven by GitHub main polling.
+
+The application runtime now copies installed packages from the dependency stage, keeping generated test-cache files out of that runtime dependency layer. No schema or controller code changed. Private receipts, labels, OCR transcripts and field-by-field comparisons remain outside Git and Docker build contexts. Evaluation containers are removed after collecting results. The final evidence-only main push is checked through the same updater before reporting completion.
