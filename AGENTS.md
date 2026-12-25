@@ -1,15 +1,17 @@
-# Repository Guidelines
+# Fuel Dash
 
-## Structure and commands
+Private homelab fuel tracker. Keep receipt processing local, with no cloud fallback or external inference. Show conflicting OCR values alongside the original and require user confirmation before creating a fuel log.
 
-`src/app` contains Next.js pages and a catch-all API adapter. Shared UI is in `src/components`. Business logic is in `local/`: SQLite, auth, owned API handling, OCR jobs/parser, import and backups. `ocr/` contains the local CPU worker. `deploy/` contains the separate privileged homelab updater; app and OCR must never receive its Docker socket or Portainer secret.
+## Data and deployment boundaries
 
-Use Node 22.13+ and pnpm 10.28.2. Run `pnpm test`, `pnpm lint`, `pnpm build`, plus `python3 -m unittest discover -s deploy -p 'test_*.py'` for controller changes. Tests use Vitest for local logic and preserve existing Node regression tests. Use real SQLite fixtures and focused ownership, import, job and parser tests. Never use private receipts as committed fixtures.
+- Enforce account ownership on every record, file and job operation. Check the request origin on writes.
+- In deployment, persist SQLite and immutable receipt originals only in named local volumes. Keep runtime secrets and private import exports out of Git, Docker build contexts and logs. Never commit private receipt fixtures.
+- SQLite schema changes require a tested, versioned migration and matching backup/restore plan. The updater blocks automatic upgrades when `fuelDashSchemaVersion` changes. Rolling back an image cannot undo a migration.
+- Only the separate updater in `deploy/` may receive the Docker socket and Portainer key. Never expose them to the app or OCR worker. Updater changes require a separate image rebuild.
 
-## Style and releases
+## Verification and releases
 
-TypeScript, two-space indentation, named utility exports, PascalCase components and camelCase functions. Keep business units focused. Use conventional commits under 72 characters. Preserve existing dirty work. Release images identify both package version and exact Git revision. Normal `main` pushes are built/deployed on the homelab by the updater; confirm deployed health/revision before claiming success. Update README for configuration changes.
-
-## Local data and secrets
-
-Persist SQLite and immutable receipts only in named local volumes. Runtime secrets and private import exports must never enter Git, Docker build contexts or logs. Keep account ownership checks on every record/file/job operation and origin checks on writes. No cloud parsing fallback or external inference dependency. Changes to SQLite schema require a versioned migration and matching backup/restore plan. Review OCR proposals before publishing logs.
+- Use Node 22.13+ and pnpm 10.28.2. For app changes run `pnpm test` (Vitest and Node regressions), `pnpm lint` and `pnpm build`. Use real SQLite fixtures for ownership, import and job tests. Cover parser changes with focused tests.
+- For OCR reader or updater changes run `python3 -m unittest discover -s ocr -p 'test_*.py'` or substitute `deploy` for `ocr`, respectively.
+- Use two-space TypeScript, named utility exports, PascalCase components and camelCase functions. Update README for configuration changes. Preserve unrelated work and use conventional commit subjects under 72 characters.
+- The homelab updater builds and deploys from `main`. Identify releases by package version and exact Git revision. Before claiming deployment, verify both containers are healthy and `/api/health` reports the expected version and full commit SHA.
